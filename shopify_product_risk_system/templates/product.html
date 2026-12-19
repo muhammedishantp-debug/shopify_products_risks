@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ p.Product_Name }} | Risk Details</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="top"><div><span class="eyebrow">PRODUCT INVESTIGATION</span><h1>{{ p.Product_Name }}</h1><p>{{ p.Category }}</p></div><a class="back" href="{{ url_for('dashboard') }}">← Dashboard</a></header>
+<main>
+<section class="metrics">
+<div class="metric panel"><span>Risk index</span><strong>{{ p.Risk_Score }}<small>/100</small></strong></div>
+<div class="metric panel"><span>Risk level</span><strong>{{ p.Risk_Level }}</strong></div>
+<div class="metric panel"><span>Main concern</span><strong class="concern">{{ p.Main_Concern }}</strong></div>
+</section>
+<section class="panel"><h2>Observed indicators</h2><div class="detail-grid">
+<div><span>Units sold</span><b>{{ p.Units_Sold|int }}</b></div><div><span>Returns</span><b>{{ p.Returns|int }}</b></div><div><span>Return rate</span><b>{{ "%.1f"|format(p.Return_Rate) }}%</b></div><div><span>Complaints</span><b>{{ p.Complaints|int }}</b></div><div><span>Complaint rate</span><b>{{ "%.1f"|format(p.Complaint_Rate) }}%</b></div><div><span>Negative review rate</span><b>{{ "%.1f"|format(p.Negative_Review_Rate) }}%</b></div><div><span>Average rating</span><b>{{ p.Avg_Rating }}/5</b></div><div><span>Price</span><b>₹{{ p.Price_INR }}</b></div>
+</div></section>
+<section class="panel"><h2>Suggested investigation</h2><p>{{ p.Recommendation }}</p><h3>Product description supplied</h3><p>{{ p.Product_Description }}</p></section>
+<p><a href="{{ url_for('dashboard') }}">← Back to dashboard</a></p></main></body></html>

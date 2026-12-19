@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Risk Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div><span class="eyebrow">COMMERCE INTELLIGENCE</span><h1>Product Risk Monitor</h1><p>Find product issues before they become expensive.</p></div><div class="pill">CSV-powered analysis</div></header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+  <section class="upload panel">
+    <div><h2>Import product data</h2><p>Upload your collected CSV observations to calculate product risk indicators.</p></div>
+    <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".csv" required><button type="submit">Import CSV</button>
+    </form>
+    <a class="subtle-link" href="{{ url_for('download_template') }}">Download blank CSV template</a>
+  </section>
+  {% if empty %}
+    <section class="empty panel"><h2>No product data loaded yet</h2><p>Download the template, enter observations you have collected, then import the completed CSV.</p><p class="hint">Use real store/product observations. Do not treat invented or example values as real-world evidence.</p></section>
+  {% else %}
+    <section class="metrics">
+      <div class="metric panel"><span>Products analyzed</span><strong>{{ total }}</strong></div>
+      <div class="metric panel"><span>High-risk products</span><strong class="danger-text">{{ high }}</strong></div>
+      <div class="metric panel"><span>Average risk index</span><strong>{{ avg }}<small>/100</small></strong></div>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><h2>Priority products</h2><p>Sorted from highest to lowest risk index.</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Return rate</th><th>Complaint rate</th><th>Risk index</th><th>Risk level</th><th></th></tr></thead><tbody>
+      {% for p in products %}
+        <tr><td><b>{{ p.Product_Name }}</b></td><td>{{ p.Category }}</td><td>{{ "%.1f"|format(p.Return_Rate) }}%</td><td>{{ "%.1f"|format(p.Complaint_Rate) }}%</td><td><b>{{ p.Risk_Score }}</b></td><td><span class="risk {{ p.Risk_Level|lower }}">{{ p.Risk_Level }}</span></td><td><a href="{{ url_for('product_detail', index=loop.index0) }}">Details</a></td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    </section>
+    <section class="panel"><h2>Average risk by category</h2><div class="category-grid">
+      {% for category, score in categories.items() %}<div class="category"><span>{{ category }}</span><b>{{ score }}/100</b><div class="bar"><i style="width: {{ score }}%"></i></div></div>{% endfor %}
+    </div></section>
+  {% endif %}
+  <footer>Risk index is a transparent screening heuristic, not a guaranteed prediction or a substitute for investigating actual return reasons.</footer>
+</main>
+</body></html>
